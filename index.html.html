@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Agenda da Reunião Sacramental</title>
+<style>
+  /* =========================================================
+     TOKENS / VARIÁVEIS GLOBAIS
+  ========================================================= */
+  :root{
+    --navy:#1a365d;
+    --navy-light:#2c4e7c;
+    --navy-dark:#102341;
+    --gray-bg:#f0f4f8;
+    --gray-card:#ffffff;
+    --gray-border:#dce3ec;
+    --text-main:#1f2937;
+    --text-muted:#64748b;
+    --gold:#b08d57;
+    --green:#2f855a;
+    --red:#c53030;
+    --radius:10px;
+    --shadow:0 1px 3px rgba(26,54,93,0.08), 0 1px 2px rgba(26,54,93,0.06);
+    --shadow-md:0 4px 12px rgba(26,54,93,0.10);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background:var(--gray-bg);
+    color:var(--text-main);
+    padding-bottom:78px; /* espaço para nav inferior fixa */
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{margin:0 0 4px 0; color:var(--navy);}
+  p{margin:0;}
+
+  /* =========================================================
+     LOGIN / CADASTRO
+  ========================================================= */
+  .login-overlay{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(160deg, var(--navy-dark), var(--navy));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+  }
+  .login-card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:28px 24px;
+    width:100%;
+    max-width:380px;
+    box-shadow:var(--shadow-md);
+    text-align:center;
+  }
+  .login-logo{font-size:2.2rem; margin-bottom:6px;}
+  .login-card h1{font-size:1.15rem; margin-bottom:2px;}
+  .login-sub{
+    color:var(--text-muted);
+    font-size:.82rem;
+    margin-bottom:18px;
+    display:block;
+  }
+  .login-card label{text-align:left;}
+  .login-erro{
+    background:#fdecea;
+    color:var(--red);
+    border:1px solid #f5c2bd;
+    border-radius:8px;
+    padding:8px 11px;
+    font-size:.8rem;
+    margin-bottom:12px;
+    text-align:left;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--navy-light);
+    font-size:.8rem;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:14px;
+    text-decoration:underline;
+  }
+
+  /* =========================================================
+     CABEÇALHO
+  ========================================================= */
+  header.app-header{
+    background:var(--navy);
+    color:#fff;
+    padding:18px 20px 16px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:var(--shadow-md);
+  }
+  header.app-header h1{
+    color:#fff;
+    font-size:1.15rem;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+  header.app-header span.subtitle{
+    font-size:.78rem;
+    color:#c9d6e8;
+    display:block;
+    margin-top:2px;
+  }
+  .header-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo-upload{
+    position:relative;
+    width:52px;
+    height:52px;
+    min-width:52px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.12);
+    border:1.5px dashed rgba(255,255,255,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .logo-upload img{width:100%; height:100%; object-fit:cover;}
+  .logo-upload .logo-placeholder{font-size:1.3rem; opacity:.85;}
+  .logo-upload input[type="file"]{
+    position:absolute; inset:0; opacity:0; cursor:pointer;
+  }
+  .header-texts{flex:1; min-width:0;}
+  .header-texts h1{margin-bottom:0;}
+  input#f-unidade-nome{
+    background:rgba(255,255,255,0.10);
+    border:1px solid rgba(255,255,255,0.30);
+    color:#fff;
+    font-size:.82rem;
+    font-weight:600;
+    padding:6px 9px;
+    border-radius:6px;
+    margin-top:6px;
+    width:100%;
+  }
+  input#f-unidade-nome::placeholder{color:#c9d6e8;}
+  input#f-unidade-nome:focus{
+    border-color:#fff;
+    box-shadow:none;
+  }
+  .header-actions{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex-shrink:0;
+  }
+  .header-icon-btn{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.35);
+    color:#fff;
+    width:34px;
+    height:34px;
+    border-radius:8px;
+    font-size:1rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .header-icon-btn:hover{background:rgba(255,255,255,0.22);}
+  .sync-status{
+    font-size:.7rem;
+    color:#c9d6e8;
+    display:block;
+    margin-top:4px;
+  }
+
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:16px 14px 24px;
+  }
+
+  /* =========================================================
+     ABAS (conteúdo)
+  ========================================================= */
+  .tab-panel{display:none; animation:fadeIn .18s ease;}
+  .tab-panel.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .card{
+    background:var(--gray-card);
+    border:1px solid var(--gray-border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-size:.95rem;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:var(--navy);
+    border-bottom:2px solid var(--gray-bg);
+    padding-bottom:8px;
+    margin-bottom:12px;
+  }
+
+  /* =========================================================
+     FORMULÁRIOS
+  ========================================================= */
+  label{
+    display:block;
+    font-size:.78rem;
+    font-weight:600;
+    color:var(--text-muted);
+    margin:10px 0 4px;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type="text"], input[type="date"], input[type="number"], textarea, select{
+    width:100%;
+    padding:10px 11px;
+    border:1px solid var(--gray-border);
+    border-radius:8px;
+    font-size:.92rem;
+    font-family:inherit;
+    background:#fbfdff;
+    color:var(--text-main);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus, select:focus{
+    outline:none;
+    border-color:var(--navy-light);
+    box-shadow:0 0 0 3px rgba(26,54,93,0.12);
+  }
+  textarea{resize:vertical; min-height:70px; line-height:1.4;}
+
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  @media (max-width:420px){
+    .row-3{grid-template-columns:1fr 1fr;}
+  }
+
+  .hino-row{display:flex; gap:8px;}
+  .hino-row input.hino-nome{flex:1;}
+  .hino-row input.hino-numero{width:74px; text-align:center; flex:none;}
+
+  .freq-manual-hint{display:flex; align-items:center;}
+  .freq-manual-hint small{color:var(--text-muted); line-height:1.3;}
+
+  .speaker-item{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .speaker-item input{flex:1;}
+  .icon-btn{
+    background:var(--gray-bg);
+    border:1px solid var(--gray-border);
+    color:var(--navy);
+    width:36px;
+    height:36px;
+    min-width:36px;
+    border-radius:8px;
+    font-size:1.1rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .icon-btn:hover{background:#e3eaf3;}
+  .icon-btn.danger{color:var(--red);}
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:11px 18px;
+    border-radius:8px;
+    border:none;
+    font-size:.9rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:filter .15s, transform .05s;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--navy); color:#fff;}
+  .btn-primary:hover{filter:brightness(1.12);}
+  .btn-outline{background:transparent; color:var(--navy); border:1.5px solid var(--navy);}
+  .btn-outline:hover{background:var(--navy); color:#fff;}
+  .btn-full{width:100%;}
+  .btn-sm{padding:7px 12px; font-size:.8rem;}
+
+  .checklist-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 2px;
+    border-bottom:1px solid var(--gray-bg);
+    font-size:.88rem;
+  }
+  .checklist-item:last-child{border-bottom:none;}
+  .checklist-item input[type="checkbox"]{
+    width:19px; height:19px; accent-color:var(--navy); flex-shrink:0;
+  }
+  .checklist-item.done span{color:var(--text-muted); text-decoration:line-through;}
+
+  /* =========================================================
+     PAUTA — VISUALIZAÇÃO DE IMPRESSÃO
+  ========================================================= */
+  #pauta-preview{display:none;}
+  #pauta-preview.show{display:block;}
+  .pauta-doc{
+    background:#fff;
+    border:1px solid var(--gray-border);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    box-shadow:var(--shadow);
+  }
+  .pauta-doc h2{
+    text-align:center;
+    font-size:1.1rem;
+    border:none;
+    margin-bottom:2px;
+  }
+  .pauta-doc .pauta-sub{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:.82rem;
+    margin-bottom:16px;
+  }
+  .pauta-header-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .pauta-header-row .pauta-sub{margin-bottom:0;}
+  .pauta-freq-manual{
+    font-size:.82rem;
+    color:var(--text-muted);
+    white-space:nowrap;
+  }
+  .linha-preencher{
+    display:inline-block;
+    width:80px;
+    border-bottom:1px solid var(--text-muted);
+    margin-left:4px;
+  }
+  .linhas-notas{margin-top:10px;}
+  .linha-nota{
+    border-bottom:1px dashed var(--gray-border);
+    height:24px;
+  }
+  .pauta-line{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--gray-border);
+    font-size:.88rem;
+  }
+  .pauta-line b{color:var(--navy); font-weight:600;}
+  .pauta-section-title{
+    margin-top:16px;
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .pauta-note{
+    margin-top:14px;
+    font-size:.85rem;
+    white-space:pre-wrap;
+    line-height:1.5;
+  }
+
+  /* =========================================================
+     LISTA DE MEMBROS (via Excel)
+  ========================================================= */
+  .upload-box{
+    border:1.5px dashed var(--gray-border);
+    border-radius:8px;
+    padding:16px 12px;
+    text-align:center;
+    position:relative;
+    background:var(--gray-bg);
+  }
+  .upload-box input[type="file"]{
+    position:absolute; inset:0; opacity:0; cursor:pointer;
+  }
+  .upload-box .upload-icon{font-size:1.4rem; display:block; margin-bottom:4px;}
+  .upload-box small{color:var(--text-muted); display:block; margin-top:2px;}
+  .membros-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:12px 0 8px;
+    font-size:.82rem;
+    color:var(--text-muted);
+  }
+  .membros-toolbar b{color:var(--navy);}
+  .membros-search{margin-bottom:10px;}
+  #lista-membros{
+    max-height:360px;
+    overflow-y:auto;
+    border:1px solid var(--gray-border);
+    border-radius:8px;
+    padding:2px 10px;
+    background:#fbfdff;
+  }
+  .membro-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:9px 4px;
+    border-bottom:1px solid var(--gray-bg);
+    font-size:.88rem;
+  }
+  .membro-item:last-child{border-bottom:none;}
+  .membro-item.presente{color:var(--green); font-weight:600;}
+  .membro-check{display:flex; align-items:center; gap:10px;}
+  .membro-check input[type="checkbox"]{width:19px; height:19px; accent-color:var(--green); flex-shrink:0;}
+  .membro-tag{
+    font-size:.66rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+    padding:2px 7px;
+    border-radius:20px;
+    background:var(--gray-bg);
+    color:var(--text-muted);
+    flex-shrink:0;
+  }
+  .add-membro-row{margin-top:14px;}
+  .add-membro-row .add-membro-linha2{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+  }
+  .add-membro-row select{flex:1;}
+  .add-membro-row button{white-space:nowrap;}
+  .membros-info{
+    font-size:.78rem;
+    line-height:1.4;
+    margin-top:10px;
+    padding:9px 11px;
+    border-radius:8px;
+    background:var(--gray-bg);
+    color:var(--text-main);
+    border:1px solid var(--gray-border);
+  }
+
+  /* =========================================================
+     HISTÓRICO
+  ========================================================= */
+  .historico-item{
+    border:1px solid var(--gray-border);
+    border-radius:8px;
+    padding:12px 13px;
+    margin-bottom:10px;
+    background:#fbfdff;
+  }
+  .historico-item-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .historico-item-head b{color:var(--navy); font-size:.95rem;}
+  .historico-item-head span{font-size:.72rem; color:var(--text-muted);}
+  .historico-item-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    font-size:.74rem;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+  .historico-tag{
+    background:var(--gray-bg);
+    border-radius:20px;
+    padding:3px 9px;
+  }
+  .historico-actions{display:flex; gap:8px;}
+  .empty-state{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:.85rem;
+    padding:26px 10px;
+  }
+
+  /* =========================================================
+     CONTADOR
+  ========================================================= */
+  .counter-grid{display:flex; flex-direction:column; gap:12px;}
+  .counter-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--gray-bg);
+    border-radius:10px;
+    padding:12px 14px;
+  }
+  .counter-label{display:flex; flex-direction:column;}
+  .counter-label b{font-size:.92rem; color:var(--navy);}
+  .counter-label small{color:var(--text-muted); font-size:.72rem;}
+  .counter-controls{display:flex; align-items:center; gap:10px;}
+  .counter-value{
+    min-width:38px;
+    text-align:center;
+    font-size:1.3rem;
+    font-weight:700;
+    color:var(--navy-dark);
+  }
+  .counter-btn{
+    width:38px; height:38px;
+    border-radius:50%;
+    border:none;
+    background:var(--navy);
+    color:#fff;
+    font-size:1.2rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .counter-btn:active{transform:scale(0.92);}
+  .counter-btn.minus{background:#94a3b8;}
+
+  .total-box{
+    background:var(--navy);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:18px;
+    text-align:center;
+    margin-top:4px;
+  }
+  .total-box .total-number{font-size:2.4rem; font-weight:800; line-height:1;}
+  .total-box .total-label{font-size:.78rem; color:#c9d6e8; text-transform:uppercase; letter-spacing:.6px; margin-top:4px;}
+
+  /* =========================================================
+     INDICADORES
+  ========================================================= */
+  .progress-outer{
+    width:100%;
+    height:16px;
+    background:var(--gray-bg);
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid var(--gray-border);
+  }
+  .progress-inner{
+    height:100%;
+    background:linear-gradient(90deg, var(--navy-light), var(--navy));
+    border-radius:20px 0 0 20px;
+    transition:width .3s ease;
+  }
+  .progress-meta{
+    display:flex;
+    justify-content:space-between;
+    font-size:.8rem;
+    color:var(--text-muted);
+    margin-top:6px;
+  }
+  .progress-meta b{color:var(--navy);}
+
+  .bar-item{margin-bottom:14px;}
+  .bar-item-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:.85rem;
+    margin-bottom:5px;
+  }
+  .bar-item-head b{color:var(--navy);}
+  .mini-bar-outer{
+    height:9px;
+    background:var(--gray-bg);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .mini-bar-inner{height:100%; border-radius:10px; transition:width .3s ease;}
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));
+    gap:10px;
+    margin-top:12px;
+  }
+  .stat-card{
+    background:var(--gray-bg);
+    border-radius:8px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat-card b{display:block; font-size:1.15rem; color:var(--navy-dark);}
+  .stat-card span{font-size:.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.4px;}
+
+  /* =========================================================
+     RESUMO / EXPORTAÇÃO
+  ========================================================= */
+  #resumo-texto{
+    min-height:280px;
+    font-family:'Courier New', monospace;
+    font-size:.82rem;
+    line-height:1.5;
+  }
+  .copy-feedback{
+    display:none;
+    background:#eaf7ef;
+    color:var(--green);
+    border:1px solid #bfe6cc;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:.82rem;
+    margin-top:10px;
+    text-align:center;
+  }
+  .copy-feedback.show{display:block;}
+
+  /* =========================================================
+     NAVEGAÇÃO INFERIOR FIXA
+  ========================================================= */
+  nav.bottom-nav{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:#fff;
+    border-top:1px solid var(--gray-border);
+    display:flex;
+    z-index:100;
+    box-shadow:0 -2px 10px rgba(26,54,93,0.08);
+  }
+  nav.bottom-nav button{
+    flex:1;
+    background:none;
+    border:none;
+    padding:9px 4px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    color:var(--text-muted);
+    font-size:.68rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  nav.bottom-nav button .nav-icon{font-size:1.25rem; line-height:1;}
+  nav.bottom-nav button.active{color:var(--navy);}
+  nav.bottom-nav button.active .nav-icon{transform:scale(1.08);}
+
+  /* =========================================================
+     IMPRESSÃO — esconde tudo, exceto a pauta
+  ========================================================= */
+  @media print{
+    @page{ margin:14mm; }
+    header.app-header, nav.bottom-nav, .no-print, .card > h2, .pauta-actions{display:none !important;}
+    body{padding:0; background:#fff;}
+    main{max-width:100%; padding:0; margin:0;}
+    .tab-panel{display:none !important;}
+    #tab-pauta{display:block !important;}
+    #pauta-preview{display:none;}
+    #pauta-preview.show{display:block !important;}
+    .pauta-doc{
+      box-shadow:none;
+      border:2px solid var(--navy);
+      padding:20px;
+      border-radius:4px;
+    }
+  }
+
+  /* Foco visível para acessibilidade */
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--navy-light);
+    outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     LOGIN / CADASTRO (tela inicial, antes de acessar o app)
+===================================================== -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card" id="login-card">
+    <div class="login-logo">📋</div>
+    <h1>Agenda da Reunião Sacramental</h1>
+    <span class="login-sub">Acesso compartilhado da ala</span>
+
+    <div class="login-erro" id="login-erro" style="display:none;"></div>
+
+    <label for="login-email">E-mail</label>
+    <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email">
+
+    <label for="login-senha">Senha</label>
+    <input type="password" id="login-senha" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+
+    <button class="btn btn-primary btn-full" id="btn-login" type="button" style="margin-top:14px;">Entrar</button>
+    <button class="btn btn-outline btn-full" id="btn-cadastrar" type="button" style="margin-top:10px;">Criar conta</button>
+
+    <button class="link-btn" id="btn-esqueci-senha" type="button">Esqueci minha senha</button>
+  </div>
+
+  <div class="login-card" id="ala-card" style="display:none;">
+    <div class="login-logo">🏠</div>
+    <h1>Quase lá!</h1>
+    <span class="login-sub">Crie a ala da sua unidade ou entre em uma já existente</span>
+
+    <div class="login-erro" id="ala-erro" style="display:none;"></div>
+
+    <label for="nova-ala-nome">Criar uma nova ala</label>
+    <input type="text" id="nova-ala-nome" placeholder="Nome da ala/unidade">
+    <button class="btn btn-primary btn-full" id="btn-criar-ala" type="button" style="margin-top:8px;">Criar Ala</button>
+
+    <div style="margin:16px 0; color:var(--text-muted); font-size:.8rem;">— ou —</div>
+
+    <label for="codigo-ala">Já tenho um código de convite</label>
+    <input type="text" id="codigo-ala" placeholder="Cole o código da ala aqui">
+    <button class="btn btn-outline btn-full" id="btn-entrar-ala" type="button" style="margin-top:8px;">Entrar na Ala</button>
+
+    <button class="link-btn" id="btn-sair-escolha-ala" type="button">Sair da conta</button>
+  </div>
+</div>
+
+<!-- =====================================================
+     APP (só aparece depois do login)
+===================================================== -->
+<div id="app-content" style="display:none;">
+
+<header class="app-header">
+  <div class="header-top">
+    <label class="logo-upload" id="logo-upload" title="Carregar foto/logo da unidade">
+      <span class="logo-placeholder" id="logo-placeholder">⛪</span>
+      <img id="logo-preview" style="display:none;" alt="Logo da unidade">
+      <input type="file" id="f-logo" accept="image/*">
+    </label>
+    <div class="header-texts">
+      <h1>Agenda da Reunião Sacramental</h1>
+      <span class="subtitle">Agenda digital · contagem de presença · indicadores</span>
+      <input type="text" id="f-unidade-nome" placeholder="Nome da ala / unidade (ex: Ala Jardim das Flores)">
+      <span class="sync-status no-print" id="sync-status"></span>
+    </div>
+    <div class="header-actions no-print">
+      <button class="header-icon-btn" id="btn-sincronizar" type="button" title="Sincronizar com a nuvem">🔄</button>
+      <button class="header-icon-btn" id="btn-logout" type="button" title="Sair">🚪</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- =====================================================
+       ABA 1 — PAUTA
+  ===================================================== -->
+  <section id="tab-pauta" class="tab-panel active">
+
+    <div class="card no-print" id="pauta-form-card">
+      <h2>Dados da Reunião</h2>
+
+      <label for="f-data">Data da reunião</label>
+      <div class="row-2">
+        <input type="date" id="f-data">
+        <div class="freq-manual-hint no-print">
+          <small>🖊️ Um campo em branco para anotar a frequência à caneta será impresso ao lado da data na agenda.</small>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="f-presidencia">Presidida por: (quem preside)</label>
+          <input type="text" id="f-presidencia" placeholder="Nome de quem preside">
+        </div>
+        <div>
+          <label for="f-dirigente">Dirigida por: (quem conduz)</label>
+          <input type="text" id="f-dirigente" placeholder="Nome de quem dirige">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="f-regente">Regente</label>
+          <input type="text" id="f-regente" placeholder="Nome do regente">
+        </div>
+        <div>
+          <label for="f-organista">Organista / Pianista</label>
+          <input type="text" id="f-organista" placeholder="Nome">
+        </div>
+      </div>
+
+      <label for="f-reconhecimentos">Líderes a serem reconhecidos</label>
+      <textarea id="f-reconhecimentos" placeholder="Nomes de novos líderes, apoiados ou reconhecidos nesta reunião..."></textarea>
+
+      <label for="f-avisos">Quadro de Avisos</label>
+      <textarea id="f-avisos" placeholder="Avisos gerais da ala..."></textarea>
+
+      <label for="f-hino-abertura-nome">Hino de abertura</label>
+      <div class="hino-row">
+        <input type="text" id="f-hino-abertura-nome" class="hino-nome" placeholder="Nome do hino (ex: Alva Rompe)">
+        <input type="text" id="f-hino-abertura-numero" class="hino-numero" placeholder="Nº">
+      </div>
+
+      <label for="f-primeira-oracao">Primeira oração</label>
+      <input type="text" id="f-primeira-oracao" placeholder="Nome de quem fará a primeira oração">
+
+      <label for="f-chamados">Chamados, desobrigações e outras ordenanças</label>
+      <textarea id="f-chamados" placeholder="Ex: Chamado de Fulano para..., desobrigação de Beltrano..., bênção de criança..."></textarea>
+
+      <label for="f-hino-sacramental-nome">Hino sacramental</label>
+      <div class="hino-row">
+        <input type="text" id="f-hino-sacramental-nome" class="hino-nome" placeholder="Nome do hino">
+        <input type="text" id="f-hino-sacramental-numero" class="hino-numero" placeholder="Nº">
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="f-orador1">1º Orador</label>
+          <input type="text" id="f-orador1" placeholder="Nome">
+        </div>
+        <div>
+          <label for="f-orador2">2º Orador</label>
+          <input type="text" id="f-orador2" placeholder="Nome">
+        </div>
+      </div>
+
+      <label for="f-hino-intermediario-nome">Hino intermediário</label>
+      <div class="hino-row">
+        <input type="text" id="f-hino-intermediario-nome" class="hino-nome" placeholder="Nome do hino">
+        <input type="text" id="f-hino-intermediario-numero" class="hino-numero" placeholder="Nº">
+      </div>
+
+      <label for="f-orador3">3º Orador</label>
+      <input type="text" id="f-orador3" placeholder="Nome">
+
+      <label for="f-hino-encerramento-nome">Hino de encerramento</label>
+      <div class="hino-row">
+        <input type="text" id="f-hino-encerramento-nome" class="hino-nome" placeholder="Nome do hino">
+        <input type="text" id="f-hino-encerramento-numero" class="hino-numero" placeholder="Nº">
+      </div>
+
+      <label for="f-ultima-oracao">Última oração</label>
+      <input type="text" id="f-ultima-oracao" placeholder="Nome de quem fará a última oração">
+
+      <label for="f-anotacoes">Anotações da Reunião (opcional)</label>
+      <textarea id="f-anotacoes" placeholder="Observações gerais, ocorrências ou pontos a lembrar..."></textarea>
+
+      <button class="btn btn-primary btn-full" id="btn-gerar-pauta" type="button" style="margin-top:16px;">
+        📄 Gerar visualização da Agenda
+      </button>
+    </div>
+
+    <!-- Checklist do bispado (revisão pré-reunião) -->
+    <div class="card no-print">
+      <h2>Checklist do Bispado</h2>
+      <div id="checklist-container"></div>
+    </div>
+
+    <!-- Pré-visualização da pauta, pronta para impressão -->
+    <div id="pauta-preview">
+      <div class="pauta-doc">
+        <h2 id="pv-titulo">Agenda da Reunião Sacramental</h2>
+        <div class="pauta-header-row">
+          <div class="pauta-sub" id="pv-data">--</div>
+          <div class="pauta-freq-manual">Frequência: <span class="linha-preencher"></span></div>
+        </div>
+
+        <div class="pauta-line"><span>Presidida por</span><b id="pv-presidencia">-</b></div>
+        <div class="pauta-line"><span>Dirigida por</span><b id="pv-dirigente">-</b></div>
+        <div class="pauta-line"><span>Regente</span><b id="pv-regente">-</b></div>
+        <div class="pauta-line"><span>Organista</span><b id="pv-organista">-</b></div>
+
+        <div class="pauta-section-title">Líderes a serem reconhecidos</div>
+        <div class="pauta-note" id="pv-reconhecimentos">-</div>
+
+        <div class="pauta-section-title">Quadro de Avisos</div>
+        <div class="pauta-note" id="pv-avisos">-</div>
+
+        <div class="pauta-section-title">Ordem da Reunião</div>
+        <div class="pauta-line"><span>Hino de abertura</span><b id="pv-hino-abertura">-</b></div>
+        <div class="pauta-line"><span>Primeira oração</span><b id="pv-primeira-oracao">-</b></div>
+
+        <div class="pauta-section-title">Chamados, Desobrigações e Ordenanças</div>
+        <div class="pauta-note" id="pv-chamados">-</div>
+
+        <div class="pauta-line" style="margin-top:14px;"><span>Hino sacramental</span><b id="pv-hino-sacramental">-</b></div>
+        <div class="pauta-line"><span>1º Orador</span><b id="pv-orador1">-</b></div>
+        <div class="pauta-line"><span>2º Orador</span><b id="pv-orador2">-</b></div>
+        <div class="pauta-line"><span>Hino intermediário</span><b id="pv-hino-intermediario">-</b></div>
+        <div class="pauta-line"><span>3º Orador</span><b id="pv-orador3">-</b></div>
+        <div class="pauta-line"><span>Hino de encerramento</span><b id="pv-hino-encerramento">-</b></div>
+        <div class="pauta-line"><span>Última oração</span><b id="pv-ultima-oracao">-</b></div>
+
+        <div class="pauta-section-title">Anotações da Reunião</div>
+        <div class="pauta-note" id="pv-anotacoes"></div>
+        <div class="linhas-notas">
+          <div class="linha-nota"></div>
+          <div class="linha-nota"></div>
+          <div class="linha-nota"></div>
+          <div class="linha-nota"></div>
+        </div>
+      </div>
+
+      <div class="pauta-actions no-print" style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-outline btn-full" id="btn-voltar-form" type="button">← Voltar a editar</button>
+        <button class="btn btn-primary btn-full" id="btn-imprimir" type="button">🖨️ Imprimir</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =====================================================
+       ABA 2 — CONTADOR DE FREQUÊNCIA
+  ===================================================== -->
+  <section id="tab-contador" class="tab-panel">
+    <div class="card">
+      <h2>Contagem de Presença</h2>
+      <div class="counter-grid" id="counter-grid"><!-- gerado via JS --></div>
+    </div>
+
+    <div class="total-box">
+      <div class="total-number" id="total-geral">0</div>
+      <div class="total-label">Total geral presente</div>
+    </div>
+
+    <div class="card no-print" style="margin-top:14px;">
+      <button class="btn btn-outline btn-full" id="btn-zerar-contadores" type="button">↺ Zerar todos os contadores</button>
+    </div>
+
+    <!-- Lista nominal de membros, carregada de uma planilha Excel -->
+    <div class="card">
+      <h2>Lista Nominal (Excel)</h2>
+      <label class="upload-box no-print" id="upload-box-membros">
+        <span class="upload-icon">📁</span>
+        Carregar planilha (.xlsx / .csv) com os nomes da ala
+        <input type="file" id="f-membros-excel" accept=".xlsx,.xls,.csv">
+        <small>1ª coluna: nomes. Colunas opcionais "Categoria" OU "Sexo" + "Data de Nascimento" preenchem a contagem automaticamente ao marcar presença.</small>
+      </label>
+
+      <div id="membros-info" class="membros-info" style="display:none;"></div>
+
+      <div class="add-membro-row no-print">
+        <input type="text" id="f-novo-membro-nome" placeholder="Adicionar nome manualmente...">
+        <div class="add-membro-linha2">
+          <select id="f-novo-membro-categoria">
+            <option value="">Categoria (opcional)</option>
+            <option value="homens">Homem</option>
+            <option value="mulheres">Mulher</option>
+            <option value="jovens">Jovem</option>
+            <option value="criancas">Criança</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="btn-add-membro" type="button">+ Adicionar</button>
+        </div>
+      </div>
+
+      <div id="membros-vazio" class="empty-state">Nenhuma lista carregada ainda.</div>
+
+      <div id="membros-conteudo" style="display:none;">
+        <input type="text" id="f-membros-busca" class="membros-search" placeholder="Buscar nome...">
+        <div class="membros-toolbar">
+          <span>Compareceram: <b id="membros-contagem">0</b> de <b id="membros-total">0</b></span>
+          <button class="btn btn-outline btn-sm no-print" id="btn-limpar-membros" type="button">Remover lista</button>
+        </div>
+        <div id="lista-membros"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ABA 3 — INDICADORES
+  ===================================================== -->
+  <section id="tab-indicadores" class="tab-panel">
+    <div class="card">
+      <h2>Meta e Frequência</h2>
+      <label for="f-meta">Meta de membros da ala (número esperado)</label>
+      <input type="number" id="f-meta" min="0" placeholder="Ex: 120">
+
+      <div style="margin-top:14px;">
+        <div class="progress-outer">
+          <div class="progress-inner" id="barra-geral" style="width:0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span>Presença: <b id="meta-total">0</b> / <span id="meta-alvo">0</span></span>
+          <b id="meta-percentual">0%</b>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><b id="stat-membros">0</b><span>Membros presentes</span></div>
+        <div class="stat-card"><b id="stat-visitantes">0</b><span>Visitantes</span></div>
+        <div class="stat-card"><b id="stat-ausentes">0</b><span>Membros ausentes</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Composição da Congregação</h2>
+      <div id="bars-container"><!-- gerado via JS --></div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ABA 4 — RESUMO / EXPORTAÇÃO
+  ===================================================== -->
+  <section id="tab-resumo" class="tab-panel">
+    <div class="card">
+      <h2>Resumo para WhatsApp</h2>
+      <textarea id="resumo-texto" readonly></textarea>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-primary btn-full" id="btn-copiar" type="button">📋 Copiar resumo</button>
+        <button class="btn btn-outline btn-full" id="btn-salvar-historico" type="button">💾 Salvar no histórico</button>
+      </div>
+      <div class="copy-feedback" id="copy-feedback">Resumo copiado para a área de transferência!</div>
+      <div class="copy-feedback" id="save-feedback" style="background:#eaf2fb; color:var(--navy); border-color:#c9d6e8;">Reunião salva no histórico!</div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ABA 5 — HISTÓRICO
+  ===================================================== -->
+  <section id="tab-historico" class="tab-panel">
+    <div class="card no-print">
+      <h2>Código de Convite da Ala</h2>
+      <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
+        Compartilhe este código com outras pessoas da ala para que elas entrem na mesma agenda compartilhada (tela "Já tenho um código de convite" no login).
+      </p>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="codigo-ala-atual" readonly style="font-family:monospace; font-size:.78rem;">
+        <button class="btn btn-outline btn-sm" id="btn-copiar-codigo-ala" type="button">Copiar</button>
+      </div>
+      <div class="copy-feedback" id="codigo-ala-feedback">Código copiado!</div>
+    </div>
+
+    <div class="card no-print">
+      <h2>Backup dos Dados</h2>
+      <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:12px; line-height:1.5;">
+        Os dados da ala já ficam salvos na nuvem automaticamente. Esse backup serve como cópia extra de segurança — exporte um arquivo e guarde-o em outro lugar (e-mail, Drive, pendrive).
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btn-exportar-backup" type="button" style="flex:1; min-width:160px;">⬇️ Exportar Backup (.json)</button>
+        <label class="btn btn-outline" id="btn-importar-backup-label" style="flex:1; min-width:160px; position:relative; overflow:hidden; cursor:pointer;">
+          ⬆️ Importar Backup (.json)
+          <input type="file" id="f-importar-backup" accept=".json" style="position:absolute; inset:0; opacity:0; cursor:pointer;">
+        </label>
+      </div>
+      <div class="copy-feedback" id="backup-feedback" style="background:#eaf2fb; color:var(--navy); border-color:#c9d6e8;">Backup importado com sucesso!</div>
+    </div>
+
+    <div class="card">
+      <h2>Histórico de Reuniões</h2>
+      <div id="historico-vazio" class="empty-state">Nenhuma reunião salva ainda. Preencha a agenda e a frequência, depois use "Salvar no histórico" na aba Resumo.</div>
+      <div id="historico-lista"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =====================================================
+     NAVEGAÇÃO INFERIOR FIXA
+===================================================== -->
+<nav class="bottom-nav no-print">
+  <button data-tab="pauta" class="active" type="button">
+    <span class="nav-icon">📋</span> Agenda
+  </button>
+  <button data-tab="contador" type="button">
+    <span class="nav-icon">🔢</span> Contador
+  </button>
+  <button data-tab="indicadores" type="button">
+    <span class="nav-icon">📊</span> Indicadores
+  </button>
+  <button data-tab="resumo" type="button">
+    <span class="nav-icon">💬</span> Resumo
+  </button>
+  <button data-tab="historico" type="button">
+    <span class="nav-icon">🗂️</span> Histórico
+  </button>
+</nav>
+
+</div><!-- fim de #app-content -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* =============================================================
+   FIREBASE — autenticação e banco de dados multi-ala (SaaS)
+   Cada ala tem seus próprios dados isolados. O documento em
+   /alas/{alaId} guarda só o nome (visível para validar um
+   código de convite); os dados operacionais ficam em
+   /alas/{alaId}/dados/principal e /alas/{alaId}/historico/*,
+   acessíveis apenas para quem pertence àquela ala
+   (registrado em /usuarios/{uid}).
+============================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBXotokUOTZpsBilPxazlUK9LDJx3mca1s",
+  authDomain: "agenda-reuniao-sacramental.firebaseapp.com",
+  projectId: "agenda-reuniao-sacramental",
+  storageBucket: "agenda-reuniao-sacramental.firebasestorage.app",
+  messagingSenderId: "159453528062",
+  appId: "1:159453528062:web:e86581ad593f68a7c74aaf"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ALAS_REF = db.collection('alas');
+const USUARIOS_REF = db.collection('usuarios');
+
+// referências dinâmicas: só existem depois que o usuário está
+// vinculado a uma ala (criada ou via código de convite)
+let alaAtualId = null;
+let ALA_DOC_REF = null;   // alas/{id}            (registro leve: nome)
+let ALA_DADOS_REF = null; // alas/{id}/dados/principal (dados operacionais)
+let HISTORICO_REF = null; // alas/{id}/historico/*
+
+function configurarReferenciasDaAla(id){
+  alaAtualId = id;
+  ALA_DOC_REF = ALAS_REF.doc(id);
+  ALA_DADOS_REF = ALA_DOC_REF.collection('dados').doc('principal');
+  HISTORICO_REF = ALA_DOC_REF.collection('historico');
+}
+
+function limparReferenciasDaAla(){
+  alaAtualId = null;
+  ALA_DOC_REF = null;
+  ALA_DADOS_REF = null;
+  HISTORICO_REF = null;
+}
+
+function atualizarStatusSincronizacao(estado){
+  const el = document.getElementById('sync-status');
+  if(!el) return;
+  if(estado === 'salvando') el.textContent = '🔄 Sincronizando...';
+  else if(estado === 'sincronizado') el.textContent = '☁️ Sincronizado';
+  else if(estado === 'erro') el.textContent = '⚠️ Erro ao sincronizar — verifique sua internet';
+  else el.textContent = '';
+}
+
+function mostrarCodigoAla(){
+  const el = document.getElementById('codigo-ala-atual');
+  if(el) el.value = alaAtualId || '';
+}
+
+// evita disparar uma escrita na nuvem a cada tecla digitada
+let debounceFirestore = null;
+function salvarNaNuvemDebounced(){
+  if(!ALA_DADOS_REF) return;
+  clearTimeout(debounceFirestore);
+  atualizarStatusSincronizacao('salvando');
+  debounceFirestore = setTimeout(async ()=>{
+    try{
+      await ALA_DADOS_REF.set({
+        unidade: appState.unidade,
+        pauta: appState.pauta,
+        checklist: appState.checklist,
+        contadores: appState.contadores,
+        metaMembros: appState.metaMembros,
+        membros: appState.membros,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      atualizarStatusSincronizacao('sincronizado');
+    }catch(e){
+      console.error('Erro ao salvar na nuvem:', e);
+      atualizarStatusSincronizacao('erro');
+    }
+  }, 800);
+}
+
+// busca os dados da ala atual na nuvem (chamado ao logar e no botão "Sincronizar")
+async function carregarDadosDaNuvem(){
+  if(!ALA_DADOS_REF) return;
+  atualizarStatusSincronizacao('salvando');
+  try{
+    const doc = await ALA_DADOS_REF.get();
+    if(doc.exists){
+      const dados = doc.data();
+      Object.assign(appState.unidade, dados.unidade || {});
+      Object.assign(appState.pauta, dados.pauta || {});
+      if(Array.isArray(dados.checklist) && dados.checklist.length) appState.checklist = dados.checklist;
+      Object.assign(appState.contadores, dados.contadores || {});
+      if(typeof dados.metaMembros === 'number') appState.metaMembros = dados.metaMembros;
+      if(Array.isArray(dados.membros)) appState.membros = dados.membros;
+    }else{
+      // primeira vez nessa ala: envia os dados locais atuais para a nuvem
+      await ALA_DADOS_REF.set({
+        unidade: appState.unidade,
+        pauta: appState.pauta,
+        checklist: appState.checklist,
+        contadores: appState.contadores,
+        metaMembros: appState.metaMembros,
+        membros: appState.membros,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    const historicoSnap = await HISTORICO_REF.orderBy('salvoEm', 'desc').get();
+    appState.historico = historicoSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    salvarEstado({ pularNuvem:true }); // atualiza só o cache local, sem reenviar pra nuvem
+    atualizarStatusSincronizacao('sincronizado');
+  }catch(e){
+    console.error('Erro ao carregar dados da nuvem:', e);
+    atualizarStatusSincronizacao('erro');
+  }
+}
+
+function rerenderizarTudo(){
+  preencherFormularioComEstado();
+  renderChecklist();
+  renderContadores();
+  atualizarTotalGeral();
+  atualizarIndicadores();
+  atualizarResumo();
+  renderMembros();
+  renderHistorico();
+  mostrarCodigoAla();
+}
+
+function traduzirErroFirebase(e){
+  const codigo = e && e.code ? e.code : '';
+  const mapa = {
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/user-not-found': 'Usuário não encontrado.',
+    'auth/wrong-password': 'Senha incorreta.',
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/email-already-in-use': 'Este e-mail já está cadastrado. Tente entrar.',
+    'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde um momento e tente novamente.',
+    'auth/network-request-failed': 'Falha de conexão. Verifique sua internet.'
+  };
+  return mapa[codigo] || 'Não foi possível completar a ação. Tente novamente.';
+}
+
+function mostrarErroLogin(mensagem, cor){
+  const erroEl = document.getElementById('login-erro');
+  erroEl.style.color = cor || 'var(--red)';
+  erroEl.textContent = mensagem;
+  erroEl.style.display = 'block';
+}
+
+function mostrarErroAla(mensagem, cor){
+  const erroEl = document.getElementById('ala-erro');
+  erroEl.style.color = cor || 'var(--red)';
+  erroEl.textContent = mensagem;
+  erroEl.style.display = 'block';
+}
+
+/* --- login / cadastro --- */
+document.getElementById('btn-login').addEventListener('click', async ()=>{
+  const email = document.getElementById('login-email').value.trim();
+  const senha = document.getElementById('login-senha').value;
+  if(!email || !senha){ mostrarErroLogin('Preencha e-mail e senha.'); return; }
+  try{
+    document.getElementById('login-erro').style.display = 'none';
+    await auth.signInWithEmailAndPassword(email, senha);
+  }catch(e){
+    mostrarErroLogin(traduzirErroFirebase(e));
+  }
+});
+
+document.getElementById('btn-cadastrar').addEventListener('click', async ()=>{
+  const email = document.getElementById('login-email').value.trim();
+  const senha = document.getElementById('login-senha').value;
+  if(!email || !senha){ mostrarErroLogin('Preencha e-mail e senha para criar a conta.'); return; }
+  if(senha.length < 6){ mostrarErroLogin('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  try{
+    document.getElementById('login-erro').style.display = 'none';
+    await auth.createUserWithEmailAndPassword(email, senha);
+  }catch(e){
+    mostrarErroLogin(traduzirErroFirebase(e));
+  }
+});
+
+document.getElementById('btn-esqueci-senha').addEventListener('click', async ()=>{
+  const email = document.getElementById('login-email').value.trim();
+  if(!email){ mostrarErroLogin('Digite seu e-mail no campo acima e clique novamente.'); return; }
+  try{
+    await auth.sendPasswordResetEmail(email);
+    mostrarErroLogin('E-mail de redefinição de senha enviado!', 'var(--green)');
+  }catch(e){
+    mostrarErroLogin(traduzirErroFirebase(e));
+  }
+});
+
+document.getElementById('btn-logout').addEventListener('click', ()=>{
+  if(confirm('Deseja realmente sair?')) auth.signOut();
+});
+
+document.getElementById('btn-sair-escolha-ala').addEventListener('click', ()=> auth.signOut());
+
+/* --- criar ou entrar numa ala (etapa depois do login/cadastro) --- */
+document.getElementById('btn-criar-ala').addEventListener('click', async ()=>{
+  const nome = document.getElementById('nova-ala-nome').value.trim();
+  document.getElementById('ala-erro').style.display = 'none';
+  if(!nome){ mostrarErroAla('Digite o nome da ala.'); return; }
+
+  try{
+    const novaAlaRef = await ALAS_REF.add({
+      nome,
+      criadaPor: auth.currentUser.uid,
+      criadaEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await USUARIOS_REF.doc(auth.currentUser.uid).set({
+      email: auth.currentUser.email,
+      alaId: novaAlaRef.id,
+      papel: 'admin'
+    });
+
+    configurarReferenciasDaAla(novaAlaRef.id);
+    appState.unidade.nome = nome;
+    await ALA_DADOS_REF.set({
+      unidade: appState.unidade,
+      pauta: appState.pauta,
+      checklist: appState.checklist,
+      contadores: appState.contadores,
+      metaMembros: appState.metaMembros,
+      membros: appState.membros,
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    salvarEstado({ pularNuvem:true });
+
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('app-content').style.display = 'block';
+    rerenderizarTudo();
+  }catch(e){
+    console.error(e);
+    mostrarErroAla('Não foi possível criar a ala. Tente novamente.');
+  }
+});
+
+document.getElementById('btn-entrar-ala').addEventListener('click', async ()=>{
+  const codigo = document.getElementById('codigo-ala').value.trim();
+  document.getElementById('ala-erro').style.display = 'none';
+  if(!codigo){ mostrarErroAla('Cole o código da ala.'); return; }
+
+  try{
+    const alaDoc = await ALAS_REF.doc(codigo).get();
+    if(!alaDoc.exists){
+      mostrarErroAla('Código inválido — confira com quem te enviou.');
+      return;
+    }
+    await USUARIOS_REF.doc(auth.currentUser.uid).set({
+      email: auth.currentUser.email,
+      alaId: codigo,
+      papel: 'membro'
+    });
+
+    configurarReferenciasDaAla(codigo);
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('app-content').style.display = 'block';
+    await carregarDadosDaNuvem();
+    rerenderizarTudo();
+  }catch(e){
+    console.error(e);
+    mostrarErroAla('Não foi possível entrar na ala. Verifique o código e tente novamente.');
+  }
+});
+
+document.getElementById('btn-sincronizar').addEventListener('click', async ()=>{
+  await carregarDadosDaNuvem();
+  rerenderizarTudo();
+});
+
+document.getElementById('btn-copiar-codigo-ala').addEventListener('click', async ()=>{
+  if(!alaAtualId) return;
+  try{
+    await navigator.clipboard.writeText(alaAtualId);
+  }catch(e){
+    const el = document.getElementById('codigo-ala-atual');
+    el.select();
+    document.execCommand('copy');
+  }
+  const feedback = document.getElementById('codigo-ala-feedback');
+  feedback.classList.add('show');
+  setTimeout(()=> feedback.classList.remove('show'), 2000);
+});
+
+/* --- decide, após o login, se mostra "criar/entrar em ala" ou já carrega o app --- */
+async function carregarOuEscolherAla(){
+  try{
+    const usuarioDoc = await USUARIOS_REF.doc(auth.currentUser.uid).get();
+    if(usuarioDoc.exists && usuarioDoc.data().alaId){
+      configurarReferenciasDaAla(usuarioDoc.data().alaId);
+      document.getElementById('login-overlay').style.display = 'none';
+      document.getElementById('app-content').style.display = 'block';
+      await carregarDadosDaNuvem();
+      rerenderizarTudo();
+    }else{
+      document.getElementById('login-card').style.display = 'none';
+      document.getElementById('ala-card').style.display = 'block';
+      document.getElementById('login-overlay').style.display = 'flex';
+    }
+  }catch(e){
+    console.error('Erro ao verificar a ala do usuário:', e);
+    mostrarErroLogin('Não foi possível verificar sua conta. Tente novamente.');
+  }
+}
+
+auth.onAuthStateChanged((user)=>{
+  if(user){
+    carregarOuEscolherAla();
+  }else{
+    limparReferenciasDaAla();
+    document.getElementById('login-card').style.display = 'block';
+    document.getElementById('ala-card').style.display = 'none';
+    document.getElementById('login-overlay').style.display = 'flex';
+    document.getElementById('app-content').style.display = 'none';
+  }
+});
+
+/* =============================================================
+   ESTADO GLOBAL DA APLICAÇÃO
+   Toda a informação preenchida pelo usuário vive aqui dentro.
+   Isso garante consistência entre as abas e permite persistir
+   os dados em localStorage E na nuvem (Firestore), compartilhados
+   entre todos os usuários logados da ala.
+============================================================= */
+const STORAGE_KEY = 'agendaSacramentalState_v1';
+
+const appState = {
+  unidade: {
+    nome: '',
+    foto: '' // dataURL em base64
+  },
+  pauta: {
+    data: '',
+    presidencia: '',
+    dirigente: '',
+    regente: '',
+    organista: '',
+    reconhecimentos: '',
+    avisos: '',
+    hinoAberturaNome: '',
+    hinoAberturaNumero: '',
+    primeiraOracao: '',
+    chamados: '',
+    hinoSacramentalNome: '',
+    hinoSacramentalNumero: '',
+    orador1: '',
+    orador2: '',
+    hinoIntermediarioNome: '',
+    hinoIntermediarioNumero: '',
+    orador3: '',
+    hinoEncerramentoNome: '',
+    hinoEncerramentoNumero: '',
+    ultimaOracao: '',
+    anotacoes: ''
+  },
+  checklist: [
+    { texto: 'Confirmar quem irá presidir e dirigir a reunião', feito: false },
+    { texto: 'Confirmar oradores e duração dos discursos', feito: false },
+    { texto: 'Verificar disponibilidade do regente e organista', feito: false },
+    { texto: 'Preparar e abençoar o sacramento (pão e água)', feito: false },
+    { texto: 'Revisar avisos e anúncios da semana', feito: false },
+    { texto: 'Verificar sala e equipamento de som', feito: false }
+  ],
+  contadores: {
+    homens: 0,
+    mulheres: 0,
+    jovens: 0,
+    criancas: 0,
+    visitantes: 0
+  },
+  metaMembros: 0,
+  membros: [],   // lista nominal carregada via Excel: [{ nome, presente }]
+  historico: []  // reuniões salvas: snapshots completos
+};
+
+/* =============================================================
+   PERSISTÊNCIA — localStorage
+============================================================= */
+function salvarEstado(opcoes){
+  opcoes = opcoes || {};
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }catch(e){
+    console.warn('Não foi possível salvar no localStorage:', e);
+  }
+  if(!opcoes.pularNuvem && auth.currentUser){
+    salvarNaNuvemDebounced();
+  }
+}
+
+function carregarEstado(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const salvo = JSON.parse(raw);
+    // merge raso para preservar qualquer campo novo default
+    Object.assign(appState.unidade, salvo.unidade || {});
+    Object.assign(appState.pauta, salvo.pauta || {});
+    if(Array.isArray(salvo.checklist) && salvo.checklist.length){
+      appState.checklist = salvo.checklist;
+    }
+    Object.assign(appState.contadores, salvo.contadores || {});
+    if(typeof salvo.metaMembros === 'number'){
+      appState.metaMembros = salvo.metaMembros;
+    }
+    if(Array.isArray(salvo.membros)){
+      appState.membros = salvo.membros;
+    }
+    if(Array.isArray(salvo.historico)){
+      appState.historico = salvo.historico;
+    }
+  }catch(e){
+    console.warn('Não foi possível carregar o localStorage:', e);
+  }
+}
+
+/* =============================================================
+   NAVEGAÇÃO ENTRE ABAS
+============================================================= */
+function irParaAba(nomeAba){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('tab-' + nomeAba).classList.add('active');
+  document.querySelector(`nav.bottom-nav button[data-tab="${nomeAba}"]`).classList.add('active');
+
+  // sempre que entrar em certas abas, recalcular/rerenderizar
+  if(nomeAba === 'indicadores') atualizarIndicadores();
+  if(nomeAba === 'resumo') atualizarResumo();
+  if(nomeAba === 'historico') renderHistorico();
+}
+
+document.querySelectorAll('nav.bottom-nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=> irParaAba(btn.dataset.tab));
+});
+
+/* =============================================================
+   CABEÇALHO — nome da unidade e foto/logo
+============================================================= */
+const fUnidadeNome = document.getElementById('f-unidade-nome');
+const fLogo = document.getElementById('f-logo');
+const logoPreview = document.getElementById('logo-preview');
+const logoPlaceholder = document.getElementById('logo-placeholder');
+
+fUnidadeNome.addEventListener('input', ()=>{
+  appState.unidade.nome = fUnidadeNome.value;
+  salvarEstado();
+});
+
+fLogo.addEventListener('change', ()=>{
+  const arquivo = fLogo.files[0];
+  if(!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = (e)=>{
+    appState.unidade.foto = e.target.result; // dataURL base64
+    salvarEstado();
+    aplicarLogo();
+  };
+  leitor.readAsDataURL(arquivo);
+});
+
+function aplicarLogo(){
+  if(appState.unidade.foto){
+    logoPreview.src = appState.unidade.foto;
+    logoPreview.style.display = 'block';
+    logoPlaceholder.style.display = 'none';
+  }else{
+    logoPreview.style.display = 'none';
+    logoPlaceholder.style.display = 'block';
+  }
+}
+
+/* =============================================================
+   ABA 1 — PAUTA: formulário
+============================================================= */
+const camposPauta = {
+  data: document.getElementById('f-data'),
+  presidencia: document.getElementById('f-presidencia'),
+  dirigente: document.getElementById('f-dirigente'),
+  regente: document.getElementById('f-regente'),
+  organista: document.getElementById('f-organista'),
+  reconhecimentos: document.getElementById('f-reconhecimentos'),
+  avisos: document.getElementById('f-avisos'),
+  hinoAberturaNome: document.getElementById('f-hino-abertura-nome'),
+  hinoAberturaNumero: document.getElementById('f-hino-abertura-numero'),
+  primeiraOracao: document.getElementById('f-primeira-oracao'),
+  chamados: document.getElementById('f-chamados'),
+  hinoSacramentalNome: document.getElementById('f-hino-sacramental-nome'),
+  hinoSacramentalNumero: document.getElementById('f-hino-sacramental-numero'),
+  orador1: document.getElementById('f-orador1'),
+  orador2: document.getElementById('f-orador2'),
+  hinoIntermediarioNome: document.getElementById('f-hino-intermediario-nome'),
+  hinoIntermediarioNumero: document.getElementById('f-hino-intermediario-numero'),
+  orador3: document.getElementById('f-orador3'),
+  hinoEncerramentoNome: document.getElementById('f-hino-encerramento-nome'),
+  hinoEncerramentoNumero: document.getElementById('f-hino-encerramento-numero'),
+  ultimaOracao: document.getElementById('f-ultima-oracao'),
+  anotacoes: document.getElementById('f-anotacoes')
+};
+
+function preencherFormularioComEstado(){
+  Object.entries(camposPauta).forEach(([chave, el])=>{
+    el.value = appState.pauta[chave] || '';
+  });
+  document.getElementById('f-meta').value = appState.metaMembros || '';
+  fUnidadeNome.value = appState.unidade.nome || '';
+  aplicarLogo();
+}
+
+Object.entries(camposPauta).forEach(([chave, el])=>{
+  el.addEventListener('input', ()=>{
+    appState.pauta[chave] = el.value;
+    salvarEstado();
+  });
+});
+
+/* --- Checklist do bispado --- */
+function renderChecklist(){
+  const container = document.getElementById('checklist-container');
+  container.innerHTML = '';
+  appState.checklist.forEach((item, idx)=>{
+    const linha = document.createElement('label');
+    linha.className = 'checklist-item' + (item.feito ? ' done' : '');
+
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = item.feito;
+    chk.addEventListener('change', ()=>{
+      appState.checklist[idx].feito = chk.checked;
+      salvarEstado();
+      renderChecklist();
+    });
+
+    const span = document.createElement('span');
+    span.textContent = item.texto;
+
+    linha.appendChild(chk);
+    linha.appendChild(span);
+    container.appendChild(linha);
+  });
+}
+
+/* --- Gerar / imprimir pauta --- */
+function formatarDataBR(isoStr){
+  if(!isoStr) return '--';
+  const [ano, mes, dia] = isoStr.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+function formatarHino(nome, numero){
+  const n = (nome || '').trim();
+  const num = (numero || '').trim();
+  if(n && num) return `${n} Nº ${num}`;
+  if(n) return n;
+  if(num) return `Nº ${num}`;
+  return '-';
+}
+
+function gerarVisualizacaoPauta(){
+  const p = appState.pauta;
+  document.getElementById('pv-data').textContent = 'Reunião Sacramental — ' + formatarDataBR(p.data);
+  document.getElementById('pv-presidencia').textContent = p.presidencia || '-';
+  document.getElementById('pv-dirigente').textContent = p.dirigente || '-';
+  document.getElementById('pv-regente').textContent = p.regente || '-';
+  document.getElementById('pv-organista').textContent = p.organista || '-';
+  document.getElementById('pv-reconhecimentos').textContent = p.reconhecimentos || '-';
+  document.getElementById('pv-avisos').textContent = p.avisos || '-';
+  document.getElementById('pv-hino-abertura').textContent = formatarHino(p.hinoAberturaNome, p.hinoAberturaNumero);
+  document.getElementById('pv-primeira-oracao').textContent = p.primeiraOracao || '-';
+  document.getElementById('pv-chamados').textContent = p.chamados || '-';
+  document.getElementById('pv-hino-sacramental').textContent = formatarHino(p.hinoSacramentalNome, p.hinoSacramentalNumero);
+  document.getElementById('pv-orador1').textContent = p.orador1 || '-';
+  document.getElementById('pv-orador2').textContent = p.orador2 || '-';
+  document.getElementById('pv-hino-intermediario').textContent = formatarHino(p.hinoIntermediarioNome, p.hinoIntermediarioNumero);
+  document.getElementById('pv-orador3').textContent = p.orador3 || '-';
+  document.getElementById('pv-hino-encerramento').textContent = formatarHino(p.hinoEncerramentoNome, p.hinoEncerramentoNumero);
+  document.getElementById('pv-ultima-oracao').textContent = p.ultimaOracao || '-';
+  document.getElementById('pv-anotacoes').textContent = p.anotacoes || '';
+
+  document.getElementById('pauta-form-card').style.display = 'none';
+  document.getElementById('pauta-preview').classList.add('show');
+}
+
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('btn-gerar-pauta').addEventListener('click', gerarVisualizacaoPauta);
+
+document.getElementById('btn-voltar-form').addEventListener('click', ()=>{
+  document.getElementById('pauta-form-card').style.display = 'block';
+  document.getElementById('pauta-preview').classList.remove('show');
+});
+
+document.getElementById('btn-imprimir').addEventListener('click', ()=> window.print());
+
+/* =============================================================
+   ABA 2 — CONTADOR DE FREQUÊNCIA
+============================================================= */
+const GRUPOS = [
+  { chave:'homens',    label:'Homens',     icone:'👨', cor:'#1a365d' },
+  { chave:'mulheres',  label:'Mulheres',   icone:'👩', cor:'#b08d57' },
+  { chave:'jovens',    label:'Jovens',     icone:'🧑', cor:'#2f855a' },
+  { chave:'criancas',  label:'Crianças',   icone:'🧒', cor:'#c53030' },
+  { chave:'visitantes',label:'Visitantes', icone:'🤝', cor:'#64748b', sub:'Não-membros / convidados' }
+];
+
+function renderContadores(){
+  const container = document.getElementById('counter-grid');
+  container.innerHTML = '';
+  GRUPOS.forEach(g=>{
+    const linha = document.createElement('div');
+    linha.className = 'counter-row';
+    linha.innerHTML = `
+      <div class="counter-label">
+        <b>${g.icone} ${g.label}</b>
+        ${g.sub ? `<small>${g.sub}</small>` : ''}
+      </div>
+      <div class="counter-controls">
+        <button class="counter-btn minus" type="button" data-op="menos" data-key="${g.chave}">−</button>
+        <div class="counter-value" id="valor-${g.chave}">${appState.contadores[g.chave]}</div>
+        <button class="counter-btn" type="button" data-op="mais" data-key="${g.chave}">+</button>
+      </div>
+    `;
+    container.appendChild(linha);
+  });
+
+  container.querySelectorAll('button[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const chave = btn.dataset.key;
+      if(btn.dataset.op === 'mais'){
+        appState.contadores[chave]++;
+      }else{
+        appState.contadores[chave] = Math.max(0, appState.contadores[chave] - 1);
+      }
+      document.getElementById('valor-' + chave).textContent = appState.contadores[chave];
+      salvarEstado();
+      atualizarTotalGeral();
+    });
+  });
+}
+
+function atualizarTotalGeral(){
+  const c = appState.contadores;
+  const total = c.homens + c.mulheres + c.jovens + c.criancas + c.visitantes;
+  document.getElementById('total-geral').textContent = total;
+  return total;
+}
+
+document.getElementById('btn-zerar-contadores').addEventListener('click', ()=>{
+  if(!confirm('Zerar todos os contadores de frequência?')) return;
+  Object.keys(appState.contadores).forEach(k => appState.contadores[k] = 0);
+  salvarEstado();
+  renderContadores();
+  atualizarTotalGeral();
+});
+
+/* =============================================================
+   LISTA NOMINAL DE MEMBROS (upload de Excel/CSV)
+============================================================= */
+const fMembrosExcel = document.getElementById('f-membros-excel');
+const fMembrosBusca = document.getElementById('f-membros-busca');
+
+const CATEGORIA_LABEL = {
+  homens: 'Homem',
+  mulheres: 'Mulher',
+  jovens: 'Jovem',
+  criancas: 'Criança'
+};
+
+// tenta reconhecer o valor de uma célula de categoria e mapear para uma das 4 chaves de contagem
+function normalizarCategoria(valor){
+  if(!valor) return null;
+  const v = String(valor).trim().toLowerCase();
+  if(['homem','homens','masculino','m','h'].includes(v)) return 'homens';
+  if(['mulher','mulheres','feminino','f'].includes(v)) return 'mulheres';
+  if(['jovem','jovens','youth','adolescente'].includes(v)) return 'jovens';
+  if(['crianca','criança','criancas','crianças','infantil','child','kids'].includes(v)) return 'criancas';
+  return null;
+}
+
+// reconhece o valor de uma célula de sexo/gênero: retorna 'm', 'f' ou null
+function normalizarSexo(valor){
+  if(!valor) return null;
+  const v = String(valor).trim().toLowerCase();
+  if(['m','masculino','homem','male'].includes(v)) return 'm';
+  if(['f','feminino','mulher','female'].includes(v)) return 'f';
+  return null;
+}
+
+// calcula a idade (em anos completos) a partir de uma célula de data de nascimento,
+// aceitando objetos Date (quando a planilha é lida com cellDates:true), texto em
+// formato dd/mm/aaaa ou aaaa-mm-dd, e números de série de data do Excel
+function calcularIdade(valor){
+  let data = null;
+
+  if(valor instanceof Date && !isNaN(valor.getTime())){
+    data = valor;
+  }else if(typeof valor === 'number'){
+    data = new Date(Math.round((valor - 25569) * 86400 * 1000)); // serial Excel -> data
+  }else if(typeof valor === 'string'){
+    const s = valor.trim();
+    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/); // dd/mm/aaaa
+    if(m){
+      let [, d, mo, y] = m;
+      if(y.length === 2) y = (parseInt(y,10) > 30 ? '19' : '20') + y;
+      data = new Date(parseInt(y,10), parseInt(mo,10) - 1, parseInt(d,10));
+    }else{
+      m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); // aaaa-mm-dd
+      if(m){
+        const [, y, mo, d] = m;
+        data = new Date(parseInt(y,10), parseInt(mo,10) - 1, parseInt(d,10));
+      }
+    }
+  }
+
+  if(!data || isNaN(data.getTime())) return null;
+
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - data.getFullYear();
+  const diffMes = hoje.getMonth() - data.getMonth();
+  if(diffMes < 0 || (diffMes === 0 && hoje.getDate() < data.getDate())) idade--;
+  return (idade >= 0 && idade <= 120) ? idade : null;
+}
+
+// classifica a pessoa a partir da idade + sexo, seguindo as mesmas 4 categorias dos contadores
+function categoriaPorIdadeSexo(idade, sexo){
+  if(idade === null) return null;
+  if(idade < 12) return 'criancas';
+  if(idade < 18) return 'jovens';
+  if(sexo === 'm') return 'homens';
+  if(sexo === 'f') return 'mulheres';
+  return null; // adulto, mas sem sexo identificado
+}
+
+fMembrosExcel.addEventListener('change', ()=>{
+  const arquivo = fMembrosExcel.files[0];
+  if(!arquivo) return;
+
+  const leitor = new FileReader();
+  leitor.onload = (e)=>{
+    try{
+      const dados = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(dados, { type:'array', cellDates:true });
+      const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
+      const linhas = XLSX.utils.sheet_to_json(primeiraAba, { header:1, raw:true });
+
+      if(!linhas.length){
+        alert('A planilha parece estar vazia.');
+        return;
+      }
+
+      // tenta identificar uma linha de cabeçalho (ex.: "Nome", "Categoria", "Sexo", "Nascimento")
+      const rotulosNome = ['nome', 'membro', 'membros', 'nome completo'];
+      const rotulosCategoria = ['categoria', 'tipo', 'classificação', 'classificacao', 'grupo', 'perfil'];
+      const rotulosSexo = ['sexo', 'gênero', 'genero', 'gender'];
+      const rotulosNascimento = ['nascimento', 'data de nascimento', 'data nascimento', 'dt nascimento', 'data nasc', 'birth', 'data de nasc'];
+
+      let indiceNome = 0;
+      let indiceCategoria = -1;
+      let indiceSexo = -1;
+      let indiceNascimento = -1;
+      let linhaInicio = 0;
+
+      const primeiraLinha = (linhas[0] || []).map(c => String(c || '').trim().toLowerCase());
+      const temCabecalho = primeiraLinha.some(c => rotulosNome.includes(c));
+
+      if(temCabecalho){
+        primeiraLinha.forEach((c, i)=>{
+          if(rotulosNome.includes(c)) indiceNome = i;
+          if(rotulosCategoria.includes(c)) indiceCategoria = i;
+          if(rotulosSexo.includes(c)) indiceSexo = i;
+          if(rotulosNascimento.includes(c)) indiceNascimento = i;
+        });
+        linhaInicio = 1;
+      }
+
+      const novosBrutos = [];
+      for(let i = linhaInicio; i < linhas.length; i++){
+        const linha = linhas[i];
+        if(!linha || linha[indiceNome] === undefined) continue;
+        const nome = String(linha[indiceNome]).trim();
+        if(!nome) continue;
+
+        // prioridade 1: coluna "Categoria" explícita
+        let categoria = indiceCategoria >= 0 ? normalizarCategoria(linha[indiceCategoria]) : null;
+
+        // prioridade 2: idade (Data de Nascimento) + Sexo
+        if(!categoria && indiceNascimento >= 0){
+          const idade = calcularIdade(linha[indiceNascimento]);
+          const sexo = indiceSexo >= 0 ? normalizarSexo(linha[indiceSexo]) : null;
+          categoria = categoriaPorIdadeSexo(idade, sexo);
+        }
+
+        novosBrutos.push({ nome, categoria });
+      }
+
+      if(!novosBrutos.length){
+        alert('Não foi possível encontrar nomes na planilha.');
+        return;
+      }
+
+      // preserva presença (e categoria, se a nova planilha não trouxer uma) de nomes já existentes
+      const mapaAnterior = {};
+      appState.membros.forEach(m => mapaAnterior[m.nome] = m);
+
+      appState.membros = novosBrutos.map(({ nome, categoria })=>{
+        const anterior = mapaAnterior[nome];
+        return {
+          nome,
+          categoria: categoria || (anterior ? anterior.categoria : null),
+          presente: anterior ? anterior.presente : false
+        };
+      });
+
+      // mensagem de status da validação, para o usuário saber o que foi detectado
+      const infoEl = document.getElementById('membros-info');
+      let msg;
+      if(indiceCategoria >= 0){
+        msg = '✅ Coluna "Categoria" encontrada — contagem automática ativada ao marcar presença.';
+      }else if(indiceNascimento >= 0 && indiceSexo >= 0){
+        msg = '✅ Sexo e Data de Nascimento encontrados — idade e gênero serão usados para preencher os contadores automaticamente.';
+      }else if(indiceNascimento >= 0){
+        msg = '⚠️ Data de Nascimento encontrada, mas sem coluna de Sexo — crianças e jovens serão contados automaticamente; adultos precisarão ser somados manualmente nos contadores.';
+      }else{
+        msg = 'ℹ️ Nenhuma coluna de Categoria, Sexo ou Data de Nascimento encontrada — marque a contagem manualmente na aba Contador.';
+      }
+      infoEl.textContent = msg;
+      infoEl.style.display = 'block';
+
+      salvarEstado();
+      renderMembros();
+    }catch(err){
+      console.error(err);
+      alert('Não foi possível ler o arquivo. Confira se é um .xlsx, .xls ou .csv válido.');
+    }
+  };
+  leitor.readAsArrayBuffer(arquivo);
+  fMembrosExcel.value = ''; // permite recarregar o mesmo arquivo depois, se preciso
+});
+
+// aplica (ou desfaz) a contagem automática por categoria quando a presença de um membro nominal muda
+function ajustarContadorPorCategoria(categoria, marcarPresente){
+  if(!categoria || !appState.contadores.hasOwnProperty(categoria)) return;
+  if(marcarPresente){
+    appState.contadores[categoria]++;
+  }else{
+    appState.contadores[categoria] = Math.max(0, appState.contadores[categoria] - 1);
+  }
+  const valorEl = document.getElementById('valor-' + categoria);
+  if(valorEl) valorEl.textContent = appState.contadores[categoria];
+  atualizarTotalGeral();
+}
+
+function renderMembros(filtro=''){
+  const vazio = document.getElementById('membros-vazio');
+  const conteudo = document.getElementById('membros-conteudo');
+
+  if(!appState.membros.length){
+    vazio.style.display = 'block';
+    conteudo.style.display = 'none';
+    return;
+  }
+  vazio.style.display = 'none';
+  conteudo.style.display = 'block';
+
+  const termo = filtro.trim().toLowerCase();
+  const container = document.getElementById('lista-membros');
+  container.innerHTML = '';
+
+  appState.membros.forEach((m, idx)=>{
+    if(termo && !m.nome.toLowerCase().includes(termo)) return;
+
+    const linha = document.createElement('label');
+    linha.className = 'membro-item' + (m.presente ? ' presente' : '');
+
+    const esquerda = document.createElement('div');
+    esquerda.className = 'membro-check';
+
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = m.presente;
+    chk.addEventListener('change', ()=>{
+      const membro = appState.membros[idx];
+      membro.presente = chk.checked;
+      ajustarContadorPorCategoria(membro.categoria, chk.checked); // exceto visitantes (não têm categoria nominal)
+      salvarEstado();
+      renderMembros(fMembrosBusca.value);
+    });
+
+    const span = document.createElement('span');
+    span.textContent = m.nome;
+
+    esquerda.appendChild(chk);
+    esquerda.appendChild(span);
+    linha.appendChild(esquerda);
+
+    if(m.categoria && CATEGORIA_LABEL[m.categoria]){
+      const tag = document.createElement('span');
+      tag.className = 'membro-tag';
+      tag.textContent = CATEGORIA_LABEL[m.categoria];
+      linha.appendChild(tag);
+    }
+
+    container.appendChild(linha);
+  });
+
+  const total = appState.membros.length;
+  const presentes = appState.membros.filter(m => m.presente).length;
+  document.getElementById('membros-total').textContent = total;
+  document.getElementById('membros-contagem').textContent = presentes;
+}
+
+fMembrosBusca.addEventListener('input', ()=> renderMembros(fMembrosBusca.value));
+
+document.getElementById('btn-limpar-membros').addEventListener('click', ()=>{
+  if(!confirm('Remover a lista nominal carregada? A contagem por grupo não será afetada.')) return;
+  appState.membros = [];
+  salvarEstado();
+  renderMembros();
+  document.getElementById('membros-info').style.display = 'none';
+});
+
+/* --- Adicionar nome manualmente à lista nominal --- */
+const fNovoMembroNome = document.getElementById('f-novo-membro-nome');
+const fNovoMembroCategoria = document.getElementById('f-novo-membro-categoria');
+
+document.getElementById('btn-add-membro').addEventListener('click', ()=>{
+  const nome = fNovoMembroNome.value.trim();
+  if(!nome){
+    fNovoMembroNome.focus();
+    return;
+  }
+  appState.membros.push({
+    nome,
+    categoria: fNovoMembroCategoria.value || null,
+    presente: false
+  });
+  fNovoMembroNome.value = '';
+  fNovoMembroCategoria.value = '';
+  salvarEstado();
+  renderMembros(fMembrosBusca.value);
+});
+
+fNovoMembroNome.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    document.getElementById('btn-add-membro').click();
+  }
+});
+
+/* =============================================================
+   ABA 3 — INDICADORES
+============================================================= */
+const fMeta = document.getElementById('f-meta');
+fMeta.addEventListener('input', ()=>{
+  appState.metaMembros = parseInt(fMeta.value, 10) || 0;
+  salvarEstado();
+  atualizarIndicadores();
+});
+
+function atualizarIndicadores(){
+  const c = appState.contadores;
+  const totalMembros = c.homens + c.mulheres + c.jovens + c.criancas;
+  const totalGeral = totalMembros + c.visitantes;
+  const meta = appState.metaMembros || 0;
+
+  // barra geral (frequência vs meta)
+  const pct = meta > 0 ? Math.min(100, Math.round((totalMembros / meta) * 100)) : 0;
+  document.getElementById('barra-geral').style.width = pct + '%';
+  document.getElementById('meta-total').textContent = totalMembros;
+  document.getElementById('meta-alvo').textContent = meta;
+  document.getElementById('meta-percentual').textContent = pct + '%';
+
+  document.getElementById('stat-membros').textContent = totalMembros;
+  document.getElementById('stat-visitantes').textContent = c.visitantes;
+
+  // ausentes: baseado na lista nominal (só faz sentido se houver lista carregada)
+  const ausentesNominal = appState.membros.length
+    ? appState.membros.filter(m => !m.presente).length
+    : 0;
+  document.getElementById('stat-ausentes').textContent = ausentesNominal;
+
+  // barras de composição por grupo (% em relação ao total geral presente)
+  const container = document.getElementById('bars-container');
+  container.innerHTML = '';
+  GRUPOS.forEach(g=>{
+    const valor = c[g.chave];
+    const percentualGrupo = totalGeral > 0 ? Math.round((valor / totalGeral) * 100) : 0;
+    const item = document.createElement('div');
+    item.className = 'bar-item';
+    item.innerHTML = `
+      <div class="bar-item-head">
+        <span>${g.icone} ${g.label}</span>
+        <b>${valor} · ${percentualGrupo}%</b>
+      </div>
+      <div class="mini-bar-outer">
+        <div class="mini-bar-inner" style="width:${percentualGrupo}%; background:${g.cor};"></div>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+/* =============================================================
+   ABA 4 — RESUMO / EXPORTAÇÃO (WhatsApp)
+============================================================= */
+function atualizarResumo(){
+  const p = appState.pauta;
+  const c = appState.contadores;
+  const totalMembros = c.homens + c.mulheres + c.jovens + c.criancas;
+  const totalGeral = totalMembros + c.visitantes;
+  const meta = appState.metaMembros || 0;
+  const pct = meta > 0 ? Math.round((totalMembros / meta) * 100) : 0;
+
+  let txt = '';
+  const cabecalhoUnidade = appState.unidade.nome ? ` — ${appState.unidade.nome}` : '';
+  txt += `*REUNIÃO SACRAMENTAL${cabecalhoUnidade} — ${formatarDataBR(p.data)}*\n\n`;
+  txt += `*Agenda*\n`;
+  txt += `- Presidida por: ${p.presidencia || '-'}\n`;
+  txt += `- Dirigida por: ${p.dirigente || '-'}\n`;
+  txt += `- Regente: ${p.regente || '-'}\n`;
+  txt += `- Organista: ${p.organista || '-'}\n`;
+  if(p.reconhecimentos && p.reconhecimentos.trim() !== ''){
+    txt += `\n*Líderes a serem reconhecidos*\n${p.reconhecimentos.trim()}\n`;
+  }
+  if(p.avisos && p.avisos.trim() !== ''){
+    txt += `\n*Quadro de Avisos*\n${p.avisos.trim()}\n`;
+  }
+  txt += `\n*Ordem da Reunião*\n`;
+  txt += `- Hino de abertura: ${formatarHino(p.hinoAberturaNome, p.hinoAberturaNumero)}\n`;
+  txt += `- Primeira oração: ${p.primeiraOracao || '-'}\n`;
+  if(p.chamados && p.chamados.trim() !== ''){
+    txt += `\n*Chamados, Desobrigações e Ordenanças*\n${p.chamados.trim()}\n`;
+  }
+  txt += `\n- Hino sacramental: ${formatarHino(p.hinoSacramentalNome, p.hinoSacramentalNumero)}\n`;
+  txt += `- 1º Orador: ${p.orador1 || '-'}\n`;
+  txt += `- 2º Orador: ${p.orador2 || '-'}\n`;
+  txt += `- Hino intermediário: ${formatarHino(p.hinoIntermediarioNome, p.hinoIntermediarioNumero)}\n`;
+  txt += `- 3º Orador: ${p.orador3 || '-'}\n`;
+  txt += `- Hino de encerramento: ${formatarHino(p.hinoEncerramentoNome, p.hinoEncerramentoNumero)}\n`;
+  txt += `- Última oração: ${p.ultimaOracao || '-'}\n`;
+  if(p.anotacoes && p.anotacoes.trim() !== ''){
+    txt += `\n*Anotações da Reunião*\n${p.anotacoes.trim()}\n`;
+  }
+  txt += `\n*Frequência*\n`;
+  txt += `- Homens: ${c.homens}\n`;
+  txt += `- Mulheres: ${c.mulheres}\n`;
+  txt += `- Jovens: ${c.jovens}\n`;
+  txt += `- Crianças: ${c.criancas}\n`;
+  txt += `- Visitantes: ${c.visitantes}\n`;
+  txt += `- *Total geral: ${totalGeral}*\n`;
+  if(meta > 0){
+    txt += `\n*Indicador*\n`;
+    txt += `- Meta da ala: ${meta}\n`;
+    txt += `- Membros presentes: ${totalMembros} (${pct}% da meta)\n`;
+  }
+
+  if(appState.membros.length){
+    const presentesNominal = appState.membros.filter(m => m.presente);
+    const ausentesNominal = appState.membros.filter(m => !m.presente);
+    txt += `\n*Lista Nominal*\n`;
+    txt += `- Compareceram: ${presentesNominal.length} de ${appState.membros.length}\n`;
+    if(ausentesNominal.length){
+      txt += `- Não compareceram: ${ausentesNominal.map(m => m.nome).join(', ')}\n`;
+    }
+  }
+
+  document.getElementById('resumo-texto').value = txt;
+}
+
+document.getElementById('btn-copiar').addEventListener('click', async ()=>{
+  const texto = document.getElementById('resumo-texto').value;
+  const feedback = document.getElementById('copy-feedback');
+  try{
+    await navigator.clipboard.writeText(texto);
+  }catch(e){
+    // fallback para navegadores sem suporte à Clipboard API
+    const ta = document.getElementById('resumo-texto');
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+  }
+  feedback.classList.add('show');
+  setTimeout(()=> feedback.classList.remove('show'), 2200);
+});
+
+/* =============================================================
+   ABA 5 — HISTÓRICO DE REUNIÕES
+============================================================= */
+document.getElementById('btn-salvar-historico').addEventListener('click', async ()=>{
+  const c = appState.contadores;
+  const totalMembros = c.homens + c.mulheres + c.jovens + c.criancas;
+  const totalGeral = totalMembros + c.visitantes;
+  const meta = appState.metaMembros || 0;
+  const pct = meta > 0 ? Math.round((totalMembros / meta) * 100) : 0;
+
+  const registro = {
+    salvoEm: new Date().toISOString(),
+    unidadeNome: appState.unidade.nome || '',
+    pauta: JSON.parse(JSON.stringify(appState.pauta)),
+    contadores: JSON.parse(JSON.stringify(appState.contadores)),
+    metaMembros: meta,
+    totalGeral,
+    totalMembros,
+    pctMeta: pct,
+    resumoTexto: document.getElementById('resumo-texto').value
+  };
+
+  try{
+    const ref = await HISTORICO_REF.add(registro);
+    appState.historico.unshift({ id: ref.id, ...registro }); // mais recentes primeiro
+    salvarEstado({ pularNuvem:true }); // já foi salvo na subcoleção; só atualiza o cache local
+
+    const feedback = document.getElementById('save-feedback');
+    feedback.classList.add('show');
+    setTimeout(()=> feedback.classList.remove('show'), 2200);
+  }catch(e){
+    console.error(e);
+    alert('Não foi possível salvar no histórico da nuvem. Verifique sua conexão e tente novamente.');
+  }
+});
+
+function renderHistorico(){
+  const vazio = document.getElementById('historico-vazio');
+  const container = document.getElementById('historico-lista');
+  container.innerHTML = '';
+
+  if(!appState.historico.length){
+    vazio.style.display = 'block';
+    return;
+  }
+  vazio.style.display = 'none';
+
+  appState.historico.forEach(reg=>{
+    const item = document.createElement('div');
+    item.className = 'historico-item';
+
+    const dataFormatada = formatarDataBR(reg.pauta.data);
+    const salvoEmFormatado = new Date(reg.salvoEm).toLocaleDateString('pt-BR');
+
+    item.innerHTML = `
+      <div class="historico-item-head">
+        <b>${dataFormatada}${reg.unidadeNome ? ' · ' + escapeHTML(reg.unidadeNome) : ''}</b>
+        <span>salvo em ${salvoEmFormatado}</span>
+      </div>
+      <div class="historico-item-meta">
+        <span class="historico-tag">👥 Total: ${reg.totalGeral}</span>
+        <span class="historico-tag">🎯 ${reg.pctMeta}% da meta</span>
+        <span class="historico-tag">🗣️ ${escapeHTML(reg.pauta.presidencia || '-')}</span>
+      </div>
+      <div class="historico-actions">
+        <button class="btn btn-outline btn-sm" data-acao="ver" data-id="${reg.id}" type="button">Ver resumo</button>
+        <button class="btn btn-outline btn-sm danger" data-acao="excluir" data-id="${reg.id}" type="button" style="color:var(--red); border-color:var(--red);">Excluir</button>
+      </div>
+      <div class="pauta-note" id="detalhe-${reg.id}" style="display:none; margin-top:10px; background:var(--gray-bg); padding:10px; border-radius:8px;"></div>
+    `;
+    container.appendChild(item);
+  });
+
+  container.querySelectorAll('button[data-acao="ver"]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const reg = appState.historico.find(r => r.id == btn.dataset.id);
+      const detalhe = document.getElementById('detalhe-' + btn.dataset.id);
+      const aberto = detalhe.style.display === 'block';
+      detalhe.style.display = aberto ? 'none' : 'block';
+      detalhe.textContent = reg.resumoTexto;
+      btn.textContent = aberto ? 'Ver resumo' : 'Ocultar resumo';
+    });
+  });
+
+  container.querySelectorAll('button[data-acao="excluir"]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Excluir esta reunião do histórico? Essa ação não pode ser desfeita.')) return;
+      try{
+        await HISTORICO_REF.doc(btn.dataset.id).delete();
+        appState.historico = appState.historico.filter(r => r.id !== btn.dataset.id);
+        salvarEstado({ pularNuvem:true });
+        renderHistorico();
+      }catch(e){
+        console.error(e);
+        alert('Não foi possível excluir da nuvem. Verifique sua conexão e tente novamente.');
+      }
+    });
+  });
+}
+
+/* =============================================================
+   BACKUP — exportar/importar todos os dados (appState) em .json
+============================================================= */
+document.getElementById('btn-exportar-backup').addEventListener('click', ()=>{
+  const conteudo = JSON.stringify(appState, null, 2);
+  const blob = new Blob([conteudo], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const hoje = new Date().toISOString().slice(0, 10);
+  const nomeUnidade = appState.unidade.nome
+    ? '-' + appState.unidade.nome.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+    : '';
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup-agenda-sacramental${nomeUnidade}-${hoje}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('f-importar-backup').addEventListener('change', ()=>{
+  const inputArquivo = document.getElementById('f-importar-backup');
+  const arquivo = inputArquivo.files[0];
+  if(!arquivo) return;
+
+  const leitor = new FileReader();
+  leitor.onload = (e)=>{
+    try{
+      const dados = JSON.parse(e.target.result);
+
+      // validação básica de formato
+      if(typeof dados !== 'object' || dados === null || !dados.pauta || !dados.contadores){
+        alert('Este arquivo não parece ser um backup válido do aplicativo.');
+        return;
+      }
+
+      if(!confirm('Importar este backup vai SUBSTITUIR todos os dados atuais deste navegador (agenda, contadores, lista nominal e histórico). Deseja continuar?')){
+        return;
+      }
+
+      // substitui o appState por completo, preservando apenas a estrutura esperada
+      Object.assign(appState.unidade, dados.unidade || {});
+      Object.assign(appState.pauta, dados.pauta || {});
+      appState.checklist = Array.isArray(dados.checklist) && dados.checklist.length ? dados.checklist : appState.checklist;
+      Object.assign(appState.contadores, dados.contadores || {});
+      appState.metaMembros = typeof dados.metaMembros === 'number' ? dados.metaMembros : appState.metaMembros;
+      appState.membros = Array.isArray(dados.membros) ? dados.membros : [];
+      appState.historico = Array.isArray(dados.historico) ? dados.historico : [];
+
+      salvarEstado();
+
+      // re-renderiza tudo com os dados importados
+      preencherFormularioComEstado();
+      renderChecklist();
+      renderContadores();
+      atualizarTotalGeral();
+      atualizarIndicadores();
+      atualizarResumo();
+      renderMembros();
+      renderHistorico();
+
+      const feedback = document.getElementById('backup-feedback');
+      feedback.classList.add('show');
+      setTimeout(()=> feedback.classList.remove('show'), 2500);
+    }catch(err){
+      console.error(err);
+      alert('Não foi possível ler o arquivo de backup. Confira se é um .json válido gerado por este aplicativo.');
+    }finally{
+      inputArquivo.value = '';
+    }
+  };
+  leitor.readAsText(arquivo);
+});
+
+/* =============================================================
+   INICIALIZAÇÃO
+============================================================= */
+function iniciar(){
+  carregarEstado();
+  preencherFormularioComEstado();
+  renderChecklist();
+  renderContadores();
+  atualizarTotalGeral();
+  atualizarIndicadores();
+  atualizarResumo();
+  renderMembros();
+  renderHistorico();
+}
+
+iniciar();
+</script>
+</body>
+</html>
